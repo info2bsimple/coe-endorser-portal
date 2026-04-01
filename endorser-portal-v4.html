@@ -1,0 +1,1235 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Endorser Portal · สภาวิศวกร</title>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Thai:wght@300;400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg:        #FAFAF8;
+    --surface:   #FFFFFF;
+    --surface2:  #F4F4F0;
+    --border:    rgba(0,0,0,0.07);
+    --border2:   rgba(0,0,0,0.12);
+    --txt:       #1A1C22;
+    --txt2:      #5A5E6E;
+    --txt3:      #9EA3B4;
+    --accent:    #2D5EE8;
+    --accent-bg: rgba(45,94,232,0.08);
+    --green:     #0E9E72;
+    --green-bg:  rgba(14,158,114,0.09);
+    --amber:     #C47F00;
+    --amber-bg:  rgba(196,127,0,0.09);
+    --red:       #D94040;
+    --red-bg:    rgba(217,64,64,0.08);
+    --radius:    10px;
+    --radius-lg: 14px;
+    --font: 'IBM Plex Sans Thai', sans-serif;
+    --mono: 'IBM Plex Mono', monospace;
+    --shadow-sm: 0 1px 3px rgba(0,0,0,0.07), 0 1px 2px rgba(0,0,0,0.05);
+    --shadow-md: 0 4px 12px rgba(0,0,0,0.08), 0 2px 4px rgba(0,0,0,0.05);
+  }
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  html { font-size: 14px; }
+  body {
+    font-family: var(--font);
+    background: var(--bg);
+    color: var(--txt);
+    min-height: 100vh;
+    line-height: 1.6;
+  }
+
+  /* ── LAYOUT ── */
+  .app { display: flex; flex-direction: column; min-height: 100vh; }
+
+  /* ── TOPBAR ── */
+  .topbar {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    padding: 0 28px;
+    height: 58px;
+    border-bottom: 1px solid var(--border);
+    background: var(--surface);
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    box-shadow: var(--shadow-sm);
+  }
+  .topbar-logo {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--txt);
+    letter-spacing: 0.02em;
+  }
+  .topbar-logo .logo-mark {
+    width: 28px; height: 28px;
+    background: var(--accent);
+    border-radius: 7px;
+    display: flex; align-items: center; justify-content: center;
+  }
+  .topbar-logo .logo-mark svg { width: 16px; height: 16px; }
+  .topbar-sep { width: 1px; height: 20px; background: var(--border2); }
+  .topbar-title { font-size: 13px; color: var(--txt2); }
+  .topbar-right { margin-left: auto; display: flex; align-items: center; gap: 14px; }
+  .topbar-user {
+    display: flex; align-items: center; gap: 8px;
+    font-size: 12px; color: var(--txt2);
+  }
+  .avatar {
+    width: 30px; height: 30px; border-radius: 50%;
+    background: var(--accent-bg);
+    border: 1px solid var(--accent);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 11px; font-weight: 600; color: var(--accent);
+  }
+
+  /* ── MAIN ── */
+  .main { flex: 1; padding: 28px; max-width: 1100px; margin: 0 auto; width: 100%; }
+
+  /* ── PAGE HEADERS ── */
+  .page-header { margin-bottom: 24px; }
+  .page-header h1 { font-size: 20px; font-weight: 600; letter-spacing: -0.01em; }
+  .page-header p { font-size: 13px; color: var(--txt2); margin-top: 4px; }
+
+  /* ── BREADCRUMB ── */
+  .breadcrumb {
+    display: flex; align-items: center; gap: 6px;
+    font-size: 12px; color: var(--txt3);
+    margin-bottom: 20px;
+  }
+  .breadcrumb a { color: var(--txt2); cursor: pointer; text-decoration: none; }
+  .breadcrumb a:hover { color: var(--txt); }
+  .breadcrumb .sep { color: var(--txt3); }
+
+  /* ── STATS ROW ── */
+  .stats-row { display: grid; grid-template-columns: repeat(4,1fr); gap: 12px; margin-bottom: 24px; }
+  .stat-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 14px 16px;
+  }
+  .stat-card .stat-val { font-size: 22px; font-weight: 600; font-family: var(--mono); }
+  .stat-card .stat-label { font-size: 11px; color: var(--txt2); margin-top: 2px; }
+  .stat-card.accent-green .stat-val { color: var(--green); }
+  .stat-card.accent-amber .stat-val { color: var(--amber); }
+  .stat-card.accent-red   .stat-val { color: var(--red); }
+  .stat-card.accent-blue  .stat-val { color: var(--accent); }
+
+  /* ── TABLE ── */
+  .table-wrap {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+    overflow: hidden;
+    box-shadow: var(--shadow-sm);
+  }
+  .table-toolbar {
+    display: flex; align-items: center; gap: 10px;
+    padding: 14px 20px;
+    border-bottom: 1px solid var(--border);
+  }
+  .table-toolbar .search-box {
+    display: flex; align-items: center; gap: 8px;
+    background: var(--surface2);
+    border: 1px solid var(--border2);
+    border-radius: var(--radius);
+    padding: 6px 12px;
+    flex: 1; max-width: 300px;
+  }
+  .table-toolbar .search-box input {
+    background: none; border: none; outline: none;
+    color: var(--txt); font-family: var(--font); font-size: 13px;
+    width: 100%;
+  }
+  .table-toolbar .search-box input::placeholder { color: var(--txt3); }
+  .filter-btn {
+    padding: 6px 14px;
+    background: var(--surface2);
+    border: 1px solid var(--border2);
+    border-radius: var(--radius);
+    font-size: 12px; color: var(--txt2);
+    cursor: pointer; transition: all .15s;
+  }
+  .filter-btn:hover, .filter-btn.active { border-color: var(--accent); color: var(--accent); background: var(--accent-bg); }
+  table { width: 100%; border-collapse: collapse; }
+  thead th {
+    padding: 10px 20px;
+    text-align: left; font-size: 11px; font-weight: 500;
+    color: var(--txt3); letter-spacing: 0.06em; text-transform: uppercase;
+    border-bottom: 1px solid var(--border);
+  }
+  tbody tr {
+    border-bottom: 1px solid var(--border);
+    transition: background .12s;
+    cursor: pointer;
+  }
+  tbody tr:last-child { border-bottom: none; }
+  tbody tr:hover { background: var(--surface2); }
+  tbody td { padding: 14px 20px; font-size: 13px; vertical-align: middle; }
+
+  /* ── BADGE ── */
+  .badge {
+    display: inline-flex; align-items: center; gap: 5px;
+    padding: 3px 10px; border-radius: 20px;
+    font-size: 11px; font-weight: 500;
+  }
+  .badge-wait { background: var(--amber-bg); color: var(--amber); }
+  .badge-ok   { background: var(--green-bg); color: var(--green); }
+  .badge-err  { background: var(--red-bg);   color: var(--red); }
+  .badge-grey { background: rgba(255,255,255,0.05); color: var(--txt2); }
+  .dot { width: 5px; height: 5px; border-radius: 50%; }
+  .dot-wait { background: var(--amber); }
+  .dot-ok   { background: var(--green); }
+  .dot-err  { background: var(--red); }
+
+  /* ── TIMER CHIP ── */
+  .timer-chip {
+    display: inline-flex; align-items: center; gap: 5px;
+    padding: 3px 9px; border-radius: 20px;
+    font-size: 11px; font-family: var(--mono);
+    background: var(--amber-bg); color: var(--amber);
+  }
+  .timer-chip.urgent { background: var(--red-bg); color: var(--red); }
+
+  /* ── BTN ── */
+  .btn {
+    padding: 7px 16px; border-radius: var(--radius);
+    font-size: 12px; font-family: var(--font);
+    cursor: pointer; border: 1px solid var(--border2);
+    background: var(--surface2); color: var(--txt);
+    transition: all .13s; white-space: nowrap;
+  }
+  .btn:hover { border-color: rgba(255,255,255,0.2); background: rgba(255,255,255,0.05); }
+  .btn-accent { background: var(--accent); border-color: var(--accent); color: #fff; font-weight: 500; }
+  .btn-accent:hover { filter: brightness(1.1); }
+  .btn-green { background: var(--green-bg); border-color: var(--green); color: var(--green); font-weight: 500; }
+  .btn-green:hover { background: rgba(45,212,160,0.18); }
+  .btn-red { background: var(--red-bg); border-color: var(--red); color: var(--red); }
+  .btn-red:hover { background: rgba(244,107,107,0.18); }
+  .btn-sm { padding: 5px 12px; font-size: 11px; }
+
+  /* ── PROGRESS BAR ── */
+  .prog-bar { height: 4px; background: var(--surface2); border-radius: 2px; overflow: hidden; }
+  .prog-fill { height: 100%; border-radius: 2px; background: var(--green); transition: width .4s; }
+
+  /* ── APPLICANT CARD (inbox row expanded) ── */
+  .applicant-name { font-size: 14px; font-weight: 500; }
+  .applicant-meta { font-size: 11px; color: var(--txt2); margin-top: 2px; }
+  .reg-tag {
+    font-size: 10px; font-family: var(--mono);
+    padding: 2px 7px; border-radius: 5px;
+    background: var(--surface2); border: 1px solid var(--border2);
+    color: var(--txt2);
+  }
+
+  /* ═══ DETAIL PAGE ═══ */
+  #page-detail { display: none; }
+
+  .detail-header {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+    padding: 20px 24px;
+    margin-bottom: 20px;
+    display: flex;
+    flex-direction: column;
+    gap: 0;
+    box-shadow: var(--shadow-sm);
+  }
+  .applicant-avatar {
+    width: 44px; height: 44px; border-radius: 10px;
+    background: var(--accent-bg);
+    border: 1px solid var(--accent);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 14px; font-weight: 700; color: var(--accent);
+    flex-shrink: 0;
+  }
+  .detail-header-info { flex: 1; }
+  .detail-header-info h2 { font-size: 17px; font-weight: 600; }
+  .detail-header-meta {
+    font-size: 12px; color: var(--txt2);
+    display: flex; align-items: center; gap: 12px; flex-wrap: wrap;
+  }
+  .detail-header-actions {
+    display: flex; gap: 8px; align-items: center;
+  }
+
+  /* bulk bar */
+  .bulk-bar {
+    display: flex; align-items: center; gap: 10px;
+    padding: 10px 16px;
+    background: var(--accent-bg);
+    border: 1px solid var(--accent);
+    border-radius: var(--radius);
+    font-size: 13px; color: var(--accent);
+    margin-bottom: 16px;
+  }
+  .bulk-bar .bulk-count { font-weight: 500; }
+
+  /* project card */
+  .proj-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    margin-bottom: 10px;
+    overflow: hidden;
+    transition: border-color .15s, box-shadow .15s;
+    box-shadow: var(--shadow-sm);
+  }
+  .proj-card:hover { border-color: var(--border2); box-shadow: var(--shadow-md); }
+  .proj-card.accepted { border-color: rgba(14,158,114,0.30); background: rgba(14,158,114,0.03); }
+  .proj-card.rejected { border-color: rgba(217,64,64,0.25); opacity: 0.65; }
+  .proj-header {
+    display: flex; align-items: center; gap: 12px;
+    padding: 14px 18px;
+    cursor: pointer;
+  }
+  .proj-check {
+    width: 20px; height: 20px; border-radius: 5px;
+    border: 1.5px solid var(--border2);
+    flex-shrink: 0; display: flex; align-items: center; justify-content: center;
+    transition: all .13s; cursor: pointer;
+  }
+  .proj-check.on { background: var(--green); border-color: var(--green); }
+  .proj-check.disabled { opacity: 0.3; cursor: not-allowed; }
+  .proj-num {
+    width: 24px; height: 24px; border-radius: 6px;
+    background: var(--surface2); border: 1px solid var(--border2);
+    font-size: 11px; font-weight: 500; font-family: var(--mono);
+    color: var(--txt2); display: flex; align-items: center; justify-content: center;
+    flex-shrink: 0;
+  }
+  .proj-info { flex: 1; min-width: 0; }
+  .proj-title { font-size: 13px; font-weight: 500; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .proj-sub { font-size: 11px; color: var(--txt2); margin-top: 2px; }
+  .proj-actions { display: flex; gap: 6px; align-items: center; flex-shrink: 0; }
+
+  .proj-detail {
+    display: none;
+    padding: 0 18px 16px;
+    border-top: 1px solid var(--border);
+  }
+  .proj-detail.open { display: block; }
+  .detail-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 14px; }
+  .detail-field {
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 10px 14px;
+  }
+  .detail-field.full { grid-column: 1 / -1; }
+  .detail-field-label {
+    font-size: 10px; font-weight: 600; letter-spacing: 0.07em;
+    text-transform: uppercase; color: var(--txt3);
+    margin-bottom: 5px;
+  }
+  .detail-field-value {
+    font-size: 12.5px; color: var(--txt); line-height: 1.65;
+  }
+  .detail-row { display: contents; }
+  .detail-row > div {
+    padding: 9px 12px; font-size: 12px;
+    border-bottom: 1px solid var(--border);
+    background: var(--surface2);
+  }
+  .detail-row:last-child > div { border-bottom: none; }
+  .detail-row > div:first-child {
+    color: var(--txt2);
+    border-right: 1px solid var(--border);
+    background: var(--bg);
+    font-size: 11px;
+  }
+  .detail-row > div:last-child { line-height: 1.7; }
+
+  /* reject form */
+  .reject-form {
+    padding: 14px 18px;
+    border-top: 2px solid var(--red);
+    background: var(--red-bg);
+  }
+  .reject-form label { font-size: 12px; color: var(--red); display: block; margin-bottom: 6px; font-weight: 500; }
+  .reject-form textarea {
+    width: 100%; padding: 10px 12px;
+    background: var(--surface);
+    border: 1px solid rgba(217,64,64,0.3);
+    border-radius: var(--radius);
+    color: var(--txt); font-family: var(--font); font-size: 13px;
+    resize: vertical; min-height: 80px; outline: none;
+  }
+  .reject-form textarea:focus { border-color: var(--red); }
+  .reject-form-actions { display: flex; gap: 8px; margin-top: 8px; justify-content: flex-end; }
+
+  /* confirm modal overlay (flow-based, not fixed) */
+  .confirm-overlay {
+    background: rgba(20,24,40,0.45);
+    backdrop-filter: blur(3px);
+    position: fixed; inset: 0; z-index: 200;
+    display: flex; align-items: center; justify-content: center;
+  }
+  .confirm-modal {
+    background: var(--surface);
+    border: 1px solid var(--border2);
+    border-radius: var(--radius-lg);
+    padding: 28px 32px;
+    width: 480px; max-width: 90vw;
+    box-shadow: 0 20px 60px rgba(0,0,0,0.18), 0 4px 16px rgba(0,0,0,0.1);
+  }
+  .confirm-modal h3 { font-size: 16px; font-weight: 600; margin-bottom: 6px; }
+  .confirm-modal p { font-size: 13px; color: var(--txt2); margin-bottom: 16px; line-height: 1.6; }
+  .confirm-box {
+    background: var(--surface2); border: 1px solid var(--border2);
+    border-radius: var(--radius); padding: 12px 14px; margin-bottom: 16px;
+    font-size: 12px; color: var(--txt2); line-height: 1.8;
+  }
+  .confirm-box strong { color: var(--txt); }
+  .confirm-modal-actions { display: flex; gap: 8px; justify-content: flex-end; }
+
+  /* done toast */
+  .toast {
+    position: fixed; bottom: 28px; right: 28px; z-index: 300;
+    background: var(--surface);
+    border: 1px solid var(--green);
+    border-radius: var(--radius);
+    padding: 14px 18px; font-size: 13px;
+    display: flex; align-items: center; gap: 10px;
+    box-shadow: 0 8px 32px rgba(0,0,0,0.14), 0 2px 8px rgba(0,0,0,0.08);
+    animation: slideUp .25s ease;
+  }
+  .toast-icon { width: 28px; height: 28px; border-radius: 50%; background: var(--green-bg); display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+  @keyframes slideUp { from { opacity:0; transform:translateY(12px); } }
+
+  /* batch action bar */
+  .batch-bar {
+    display: flex; align-items: center; gap: 10px;
+    padding: 12px 18px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    box-shadow: var(--shadow-sm);
+    margin-bottom: 16px;
+  }
+
+  /* OTP input */
+  .otp-inputs { display: flex; gap: 10px; justify-content: center; margin: 20px 0; }
+  .otp-input {
+    width: 44px; height: 52px; border-radius: 10px;
+    border: 1.5px solid var(--border2);
+    background: var(--surface2);
+    font-size: 22px; font-family: var(--mono); font-weight: 600;
+    text-align: center; color: var(--txt); outline: none;
+    transition: border-color .15s;
+  }
+  .otp-input:focus { border-color: var(--accent); background: var(--surface); }
+
+  /* success modal */
+  .success-icon {
+    width: 56px; height: 56px; border-radius: 50%;
+    background: var(--green-bg); border: 2px solid var(--green);
+    display: flex; align-items: center; justify-content: center;
+    margin: 0 auto 16px;
+  }
+
+  /* log timeline */
+  .log-item { display: flex; gap: 12px; padding: 10px 0; border-bottom: 1px solid var(--border); }
+  .log-item:last-child { border-bottom: none; }
+  .log-dot {
+    width: 10px; height: 10px; border-radius: 50%; flex-shrink: 0; margin-top: 4px;
+  }
+  .log-dot.ok { background: var(--green); }
+  .log-dot.err { background: var(--red); }
+  .log-dot.info { background: var(--accent); }
+  .log-body { flex: 1; }
+  .log-action { font-size: 13px; font-weight: 500; }
+  .log-meta { font-size: 11px; color: var(--txt3); margin-top: 2px; font-family: var(--mono); }
+  .log-reason { font-size: 12px; color: var(--txt2); margin-top: 4px; background: var(--surface2); border-radius: 6px; padding: 6px 10px; }
+
+  /* legal notice box */
+  .legal-box {
+    background: #FFFBEB; border: 1px solid #F0D060;
+    border-radius: var(--radius); padding: 12px 14px; margin-bottom: 16px;
+    font-size: 12px; color: #7A5F00; line-height: 1.7;
+  }
+  .legal-box strong { color: #5A3E00; }
+
+  /* ── RESPONSIVE ── */
+  @media (max-width: 768px) {
+
+    /* layout */
+    .main { padding: 14px; }
+    .stats-row { grid-template-columns: repeat(2,1fr); gap: 8px; }
+
+    /* topbar — ย่อ user info */
+    .topbar { padding: 0 14px; gap: 10px; }
+    .topbar-user > div > div:first-child { max-width: 120px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+    /* inbox table — ซ่อน column ที่ไม่จำเป็น */
+    thead th:nth-child(3), tbody td:nth-child(3),
+    thead th:nth-child(4), tbody td:nth-child(4),
+    thead th:nth-child(5), tbody td:nth-child(5) { display: none; }
+
+    /* back + breadcrumb row */
+    #page-detail > div:first-child { flex-wrap: wrap; gap: 8px; margin-bottom: 12px; }
+
+    /* ── DETAIL HEADER — stack vertically ── */
+    .detail-header {
+      padding: 14px;
+    }
+    .detail-header .applicant-avatar {
+      width: 38px; height: 38px; font-size: 12px;
+    }
+    .detail-header-meta {
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 4px;
+    }
+    .detail-header-meta span { font-size: 12px; }
+    /* action buttons — full width row */
+    .detail-header-actions {
+      flex-direction: row !important;
+      width: 100%;
+      gap: 8px;
+      justify-content: flex-start !important;
+    }
+    .detail-header-actions .btn { flex: 1; justify-content: center; font-size: 11px; padding: 7px 8px; }
+
+    /* ── BATCH BAR — stack on very small ── */
+    .batch-bar { flex-wrap: wrap; gap: 8px; padding: 10px 14px; }
+    .batch-bar > div:first-child { width: 100%; }
+    .batch-bar .btn { flex: 1; justify-content: center; font-size: 12px; }
+
+    /* ── PROJECT CARD ── */
+    .proj-header { flex-wrap: wrap; gap: 8px; padding: 12px 14px; }
+    .proj-info { min-width: 0; flex: 1 1 calc(100% - 80px); }
+    .proj-title { font-size: 12px; white-space: normal; line-height: 1.4; }
+    .proj-sub { font-size: 11px; }
+    .proj-actions { flex-shrink: 0; }
+    .proj-actions .btn { font-size: 10px; padding: 4px 10px; }
+
+    /* detail grid — single column on mobile */
+    .detail-grid { grid-template-columns: 1fr !important; }
+    .detail-field.full { grid-column: 1 !important; }
+    .proj-detail { padding: 0 14px 14px; }
+
+    /* ── MODALS — full width ── */
+    .confirm-modal {
+      width: 95vw !important;
+      max-width: 95vw !important;
+      padding: 20px 18px !important;
+      max-height: 88vh;
+      overflow-y: auto;
+    }
+    .otp-inputs { gap: 6px; }
+    .otp-input { width: 38px; height: 46px; font-size: 18px; }
+  }
+
+  @media (max-width: 420px) {
+    .stats-row { grid-template-columns: repeat(2,1fr); }
+    .topbar-sep, .topbar-title { display: none; }
+    .otp-input { width: 34px; height: 42px; font-size: 16px; }
+  }
+</style>
+</head>
+<body>
+<div class="app">
+
+  <!-- TOPBAR -->
+  <header class="topbar">
+    <div class="topbar-logo">
+      <div class="logo-mark">
+        <svg viewBox="0 0 16 16" fill="none"><path d="M8 2L14 5.5V10.5L8 14L2 10.5V5.5L8 2Z" fill="white" opacity="0.9"/></svg>
+      </div>
+      สภาวิศวกร
+    </div>
+    <div class="topbar-sep"></div>
+    <span class="topbar-title">Endorser Portal</span>
+    <div class="topbar-right">
+      <div class="topbar-user">
+        <div class="avatar">วช</div>
+        <div>
+          <div style="font-size:12px;color:var(--txt)">นายวชิรศักดิ์ ลีลาวัฒนานันท์</div>
+          <div style="font-size:10px;color:var(--txt3);font-family:var(--mono)">วฟก.1543</div>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- ═══════════ PAGE: INBOX ═══════════ -->
+  <main class="main" id="page-inbox">
+
+    <div class="breadcrumb">
+      <a href="#">แดชบอร์ด</a>
+      <span class="sep">/</span>
+      <span>รับรองผลงาน</span>
+    </div>
+
+    <div class="page-header">
+      <h1>รับรองผลงาน</h1>
+      <p>รายการคำขอที่วิศวกรยื่นขอให้ท่านช่วยรับรองผลงาน</p>
+    </div>
+
+    <!-- Stats -->
+    <div class="stats-row">
+      <div class="stat-card accent-amber">
+        <div class="stat-val">3</div>
+        <div class="stat-label">รอดำเนินการ</div>
+      </div>
+      <div class="stat-card accent-blue">
+        <div class="stat-val">9</div>
+        <div class="stat-label">Projects รวม</div>
+      </div>
+      <div class="stat-card accent-green">
+        <div class="stat-val">42</div>
+        <div class="stat-label">รับรองแล้ว (ทั้งหมด)</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-val" style="color:var(--txt2)">5</div>
+        <div class="stat-label">คำขอทั้งหมด</div>
+      </div>
+    </div>
+
+    <!-- Table -->
+    <div class="table-wrap">
+      <div class="table-toolbar">
+        <div class="search-box">
+          <svg width="14" height="14" viewBox="0 0 16 16" fill="none"><circle cx="7" cy="7" r="4.5" stroke="var(--txt3)" stroke-width="1.2"/><path d="M11 11l3 3" stroke="var(--txt3)" stroke-width="1.2" stroke-linecap="round"/></svg>
+          <input type="text" placeholder="ค้นหาชื่อ เลขทะเบียน หรือเลขที่รับเรื่อง..." oninput="filterInbox(this.value)">
+        </div>
+        <button class="filter-btn active" onclick="setFilter('all',this)">ทั้งหมด (5)</button>
+        <button class="filter-btn" onclick="setFilter('wait',this)">รอดำเนินการ (3)</button>
+        <button class="filter-btn" onclick="setFilter('done',this)">เสร็จแล้ว (2)</button>
+      </div>
+
+      <table id="inbox-table">
+        <thead>
+          <tr>
+            <th style="width:44px;text-align:center">#</th>
+            <th>เลขที่รับเรื่อง / ผู้ยื่นขอ</th>
+            <th>บริการ</th>
+            <th>Projects</th>
+            <th>ส่งคำขอ</th>
+            <th>กำหนดเวลา</th>
+            <th>สถานะ</th>
+            <th></th>
+          </tr>
+        </thead>
+        <tbody id="inbox-body">
+          <!-- rows injected by JS -->
+        </tbody>
+      </table>
+    </div>
+
+  </main>
+
+  <!-- ═══════════ PAGE: DETAIL ═══════════ -->
+  <main class="main" id="page-detail">
+
+    <!-- Back + Breadcrumb row -->
+    <div style="display:flex;align-items:center;gap:16px;margin-bottom:16px">
+      <button class="btn btn-sm" onclick="showInbox()" style="display:flex;align-items:center;gap:6px;padding:6px 14px">
+        <svg width="14" height="14" viewBox="0 0 16 16" fill="none"><path d="M10 3L5 8l5 5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        กลับ
+      </button>
+      <div class="breadcrumb" style="margin-bottom:0">
+        <a href="#">แดชบอร์ด</a>
+        <span class="sep">/</span>
+        <a onclick="showInbox()">รับรองผลงาน</a>
+        <span class="sep">/</span>
+        <span id="detail-breadcrumb">นายสิทธิชัย ขยันกิจ</span>
+      </div>
+    </div>
+
+    <!-- Applicant header -->
+    <div class="detail-header">
+      <!-- Row 1: avatar + name + refno -->
+      <div style="display:flex;align-items:flex-start;gap:14px;width:100%">
+        <div class="applicant-avatar" id="det-avatar">สช</div>
+        <div style="flex:1;min-width:0">
+          <div style="font-size:10px;color:var(--txt3);font-family:var(--mono);margin-bottom:3px">
+            เลขที่รับเรื่อง : <span id="det-refno" style="color:var(--accent);font-weight:500">0301010300690300031</span>
+          </div>
+          <div style="display:flex;align-items:baseline;gap:6px;flex-wrap:wrap">
+            <span style="font-size:11px;color:var(--txt3)">ผู้ยื่นขอ :</span>
+            <h2 id="det-name" style="font-size:16px;font-weight:600;line-height:1.3">นายสิทธิชัย ขยันกิจ</h2>
+          </div>
+        </div>
+      </div>
+
+      <!-- Row 2: meta info -->
+      <div class="detail-header-meta" style="margin-top:10px;width:100%">
+        <span id="det-reg" style="font-family:var(--mono);font-size:11px;color:var(--accent)">ภฟก.46299</span>
+        <span>สาขา : <span id="det-branch">วิศวกรรมไฟฟ้า</span></span>
+        <span>บริการ : <span id="det-service">สามัญวิศวกร (เลื่อนระดับ)</span></span>
+        <span>ส่งคำขอ : <span id="det-sent">13 มี.ค. 2568</span></span>
+      </div>
+
+      <!-- Row 3: progress + timer -->
+      <div style="margin-top:10px;display:flex;align-items:center;gap:14px;flex-wrap:wrap;width:100%">
+        <div style="flex:1;min-width:140px;max-width:220px">
+          <div style="font-size:10px;color:var(--txt3);margin-bottom:4px">โครงการที่รับรองแล้ว (<span id="det-done-cnt">0</span>/<span id="det-total-cnt">5</span>)</div>
+          <div class="prog-bar"><div class="prog-fill" id="det-prog" style="width:0%"></div></div>
+        </div>
+        <div class="timer-chip" id="det-timer">
+          <svg width="11" height="11" viewBox="0 0 12 12" fill="none"><circle cx="6" cy="6" r="4.5" stroke="currentColor" stroke-width="1"/><path d="M6 3.5v2.5l1.5 1" stroke="currentColor" stroke-width="1" stroke-linecap="round"/></svg>
+          <span id="det-timer-text">เหลือ 1 วัน</span>
+        </div>
+      </div>
+
+      <!-- Row 4: action buttons -->
+      <div class="detail-header-actions" style="margin-top:12px;width:100%;justify-content:flex-end">
+        <button class="btn btn-sm" onclick="openLogModal()" style="display:flex;align-items:center;gap:6px">
+          <svg width="13" height="13" viewBox="0 0 16 16" fill="none"><rect x="2" y="2" width="12" height="12" rx="2" stroke="currentColor" stroke-width="1.2"/><path d="M5 6h6M5 9h4" stroke="currentColor" stroke-width="1.2" stroke-linecap="round"/></svg>
+          ประวัติการรับรอง
+        </button>
+        <button class="btn btn-sm" style="display:flex;align-items:center;gap:6px">
+          <svg width="13" height="13" viewBox="0 0 16 16" fill="none"><path d="M4 4h8v10H4z" stroke="currentColor" stroke-width="1.2"/><path d="M6 4V2h4v2" stroke="currentColor" stroke-width="1.2"/></svg>
+          ดูเอกสาร PDF
+        </button>
+      </div>
+    </div>
+
+    <!-- Batch Action Bar (always visible) -->
+    <div class="batch-bar" id="batch-bar">
+      <div style="display:flex;align-items:center;gap:10px;flex:1">
+        <svg width="15" height="15" viewBox="0 0 16 16" fill="none"><path d="M2 5h12M2 8h8M2 11h5" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/></svg>
+        <span style="font-size:13px;font-weight:500">ดำเนินการทั้ง <span id="batch-total-cnt">5</span> โครงการ</span>
+      </div>
+      <button class="btn btn-red" onclick="openBatchRejectModal()" style="display:flex;align-items:center;gap:6px">
+        <svg width="13" height="13" viewBox="0 0 14 14" fill="none"><path d="M2 2l10 10M12 2L2 12" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+        ไม่รับรองทั้งหมด
+      </button>
+      <button class="btn btn-green" onclick="openBatchAcceptModal()" style="display:flex;align-items:center;gap:6px;font-weight:500">
+        <svg width="13" height="13" viewBox="0 0 14 14" fill="none"><path d="M1.5 7l3.5 3.5 7.5-7.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+        รับรองทั้งหมด
+      </button>
+    </div>
+
+    <!-- Projects list -->
+    <div id="proj-list-wrap"></div>
+
+  </main>
+
+</div>
+
+<!-- ══════════ MODAL: BATCH ACCEPT CONFIRM ══════════ -->
+<div class="confirm-overlay" id="modal-accept-confirm" style="display:none" onclick="if(event.target===this)closeModal('modal-accept-confirm')">
+  <div class="confirm-modal" style="width:520px">
+    <h3>ยืนยันการรับรองผลงาน</h3>
+    <p style="margin-top:6px;margin-bottom:14px" id="accept-desc"></p>
+    <div class="confirm-box" id="accept-projects-box"></div>
+    <div class="legal-box">
+      <strong>ข้อความยืนยันทางกฎหมาย</strong><br>
+      การรับรองผลงานผ่านระบบนี้โดยใช้รหัส OTP ที่ส่งทาง SMS ถือเป็นลายมือชื่ออิเล็กทรอนิกส์ที่มีผลสมบูรณ์ตามกฎหมาย ภายใต้ พ.ร.บ. ว่าด้วยธุรกรรมทางอิเล็กทรอนิกส์ พ.ศ. 2544 และที่แก้ไขเพิ่มเติม ท่านรับทราบว่าการรับรองนี้ไม่สามารถเพิกถอนหรือแก้ไขย้อนหลังได้
+    </div>
+    <div class="confirm-modal-actions">
+      <button class="btn" onclick="closeModal('modal-accept-confirm')">ยกเลิก</button>
+      <button class="btn btn-accent" onclick="proceedToOTP()">ยืนยัน — ส่ง OTP →</button>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════ MODAL: OTP ══════════ -->
+<div class="confirm-overlay" id="modal-otp" style="display:none">
+  <div class="confirm-modal" style="width:400px;text-align:center">
+    <div style="font-size:32px;margin-bottom:8px">📱</div>
+    <h3>กรอกรหัส OTP</h3>
+    <p style="margin-top:6px;margin-bottom:4px">ระบบส่ง SMS ไปยังเบอร์โทรศัพท์ที่ลงทะเบียนไว้</p>
+    <p style="font-size:12px;color:var(--txt3);margin-bottom:4px">รหัสมีอายุ 5 นาที · <span id="otp-countdown" style="color:var(--amber);font-family:var(--mono)">4:59</span></p>
+    <div class="otp-inputs">
+      <input class="otp-input" maxlength="1" id="otp0" oninput="otpNext(this,1)" onkeydown="otpBack(event,0)">
+      <input class="otp-input" maxlength="1" id="otp1" oninput="otpNext(this,2)" onkeydown="otpBack(event,1)">
+      <input class="otp-input" maxlength="1" id="otp2" oninput="otpNext(this,3)" onkeydown="otpBack(event,2)">
+      <input class="otp-input" maxlength="1" id="otp3" oninput="otpNext(this,4)" onkeydown="otpBack(event,3)">
+      <input class="otp-input" maxlength="1" id="otp4" oninput="otpNext(this,5)" onkeydown="otpBack(event,4)">
+      <input class="otp-input" maxlength="1" id="otp5" oninput="otpNext(this,-1)" onkeydown="otpBack(event,5)">
+    </div>
+    <p id="otp-error" style="font-size:12px;color:var(--red);min-height:18px;margin-bottom:10px"></p>
+    <div style="display:flex;gap:8px;justify-content:center">
+      <button class="btn" onclick="closeModal('modal-otp')">ยกเลิก</button>
+      <button class="btn btn-green" onclick="verifyOTP()">ยืนยัน OTP</button>
+    </div>
+    <p style="font-size:11px;color:var(--txt3);margin-top:14px">ไม่ได้รับ SMS? <a style="color:var(--accent);cursor:pointer" onclick="resendOTP()">ส่งรหัสใหม่</a></p>
+  </div>
+</div>
+
+<!-- ══════════ MODAL: SUCCESS ══════════ -->
+<div class="confirm-overlay" id="modal-success" style="display:none">
+  <div class="confirm-modal" style="width:440px;text-align:center">
+    <div class="success-icon">
+      <svg width="28" height="28" viewBox="0 0 28 28" fill="none"><path d="M5 14l6 6L23 8" stroke="var(--green)" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    </div>
+    <h3 style="color:var(--green)">รับรองผลงานสำเร็จ</h3>
+    <p id="success-desc" style="margin-top:8px;margin-bottom:16px;line-height:1.7"></p>
+    <div class="confirm-box" style="text-align:left">
+      <div style="font-size:11px;color:var(--txt3);margin-bottom:6px;font-family:var(--mono)">หมายเลขอ้างอิง</div>
+      <div id="success-refno" style="font-family:var(--mono);font-weight:600;color:var(--accent);font-size:13px"></div>
+      <div style="font-size:11px;color:var(--txt3);margin-top:8px">วันเวลาที่รับรอง</div>
+      <div id="success-ts" style="font-size:12px;margin-top:2px"></div>
+    </div>
+    <div style="display:flex;gap:8px;justify-content:center;margin-top:16px">
+      <button class="btn" onclick="closeModal('modal-success');showInbox()">กลับหน้าหลัก</button>
+      <button class="btn btn-accent" onclick="downloadPDF()" style="display:flex;align-items:center;gap:6px">
+        <svg width="13" height="13" viewBox="0 0 16 16" fill="none"><path d="M4 4h8v10H4z" stroke="white" stroke-width="1.2"/><path d="M6 4V2h4v2" stroke="white" stroke-width="1.2"/><path d="M8 7v4m-2-2l2 2 2-2" stroke="white" stroke-width="1.2" stroke-linecap="round"/></svg>
+        ดูเอกสาร PDF ที่ลงนามแล้ว
+      </button>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════ MODAL: BATCH REJECT ══════════ -->
+<div class="confirm-overlay" id="modal-reject" style="display:none" onclick="if(event.target===this)closeModal('modal-reject')">
+  <div class="confirm-modal" style="width:500px">
+    <h3 style="color:var(--red)">ไม่รับรองผลงาน</h3>
+    <p style="margin-top:6px;margin-bottom:14px" id="reject-desc"></p>
+    <div class="confirm-box" id="reject-projects-box" style="margin-bottom:14px"></div>
+    <label style="font-size:12px;font-weight:600;color:var(--red);display:block;margin-bottom:6px">เหตุผลการไม่รับรอง <span style="font-weight:400;color:var(--txt3)">(บังคับกรอก)</span></label>
+    <textarea id="reject-reason" placeholder="ระบุเหตุผลให้ชัดเจน เช่น รายละเอียดลักษณะงานไม่ครบถ้วน ระยะเวลาไม่สอดคล้องกับข้อเท็จจริง หรือไม่พบความเชื่อมโยงกับงานที่รับผิดชอบจริง..."
+      style="width:100%;padding:10px 12px;background:var(--surface);border:1px solid rgba(217,64,64,0.3);border-radius:var(--radius);color:var(--txt);font-family:var(--font);font-size:13px;resize:vertical;min-height:90px;outline:none;display:block"
+      oninput="this.style.borderColor=this.value.trim()?'rgba(217,64,64,0.3)':'var(--red)'"></textarea>
+    <div class="confirm-modal-actions" style="margin-top:12px">
+      <button class="btn" onclick="closeModal('modal-reject')">ยกเลิก</button>
+      <button class="btn btn-red" onclick="confirmBatchReject()">ยืนยัน — ไม่รับรองผลงาน</button>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════ MODAL: LOG ACTIVITY ══════════ -->
+<div class="confirm-overlay" id="modal-log" style="display:none" onclick="if(event.target===this)closeModal('modal-log')">
+  <div class="confirm-modal" style="width:540px;max-height:80vh;display:flex;flex-direction:column">
+    <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:16px">
+      <h3>ประวัติการรับรองผลงาน</h3>
+      <button class="btn btn-sm" onclick="closeModal('modal-log')">✕</button>
+    </div>
+    <p style="font-size:12px;color:var(--txt2);margin-bottom:14px" id="log-subtitle"></p>
+    <div style="overflow-y:auto;flex:1" id="log-content"></div>
+  </div>
+</div>
+
+<!-- Toast -->
+<div class="toast" id="toast" style="display:none">
+  <div class="toast-icon">
+    <svg width="14" height="14" viewBox="0 0 14 14" fill="none"><path d="M2 7l3.5 3.5L12 3" stroke="var(--green)" stroke-width="1.5" stroke-linecap="round"/></svg>
+  </div>
+  <div>
+    <div style="font-size:13px;font-weight:500;color:var(--green)" id="toast-title">รับรองเรียบร้อยแล้ว</div>
+    <div style="font-size:11px;color:var(--txt2)" id="toast-sub">ระบบแจ้ง SMS ให้ผู้ยื่นคำขอแล้ว</div>
+  </div>
+</div>
+
+<script>
+// ─── DATA ───────────────────────────────────────────────────────────
+const INBOX = [
+  {
+    id:'A001', name:'นายสิทธิชัย ขยันกิจ', initials:'สช',
+    refno:'0301010300690300031',
+    reg:'ภฟก.46299', service:'สามัญวิศวกร (เลื่อนระดับ)', branch:'วิศวกรรมไฟฟ้า',
+    sent:'13 มี.ค. 2568', deadline:'16 มี.ค. 2568', daysLeft:1, urgent:true,
+    status:'wait', totalProjects:5, doneProjects:0,
+    projects: [
+      { title:'การก่อสร้างศูนย์ฝึกอบรมพัฒนาบุคลากร (The Cop Seminar and Resort)', lawType:'ข้อ 5(4) : งานควบคุมการสร้างหรือการผลิต — การอำนวยการควบคุมเกี่ยวกับการก่อสร้าง การติดตั้ง การซ่อม การดัดแปลง ให้เป็นไปโดยถูกต้องตามหลักวิชาชีพวิศวกรรม', scope:'กฎกระทรวงฯ 2565 ข้อ 4(4) ข้อ 5(4) — ควบคุมการติดตั้งระบบไฟฟ้าแรงต่ำ, ระบบสื่อสาร, ระบบความปลอดภัย ให้เป็นไปตามแบบและข้อกำหนด', org:'บริษัท ABC Engineering Co., Ltd. — วิศวกรไฟฟ้าประจำโครงการ', detail:'โครงการก่อสร้างศูนย์ฝึกอบรมพัฒนาบุคลากร สนง.ตำรวจแห่งชาติ บ้านโรงโป๊ะ อ.บางละมุง จ.ชลบุรี มูลค่า 298.5 ล้านบาท ประกอบด้วยระบบไฟฟ้าแรงต่ำ, ระบบ PBX, MATV, Fire Alarm, Hotel Lock', engType:'วิศวกรรมไฟฟ้า — งานระบบไฟฟ้าและสื่อสารอาคาร ขนาดไม่จำกัด (สามัญวิศวกร)', dateStart:'1 มิ.ย. 2558', dateEnd:'26 ก.พ. 2559', duration:'0 ปี 8 เดือน 25 วัน', outcome:'ควบคุมการติดตั้งระบบสำเร็จตามแบบและกำหนดเวลา พบข้อบกพร่อง: ตำแหน่ง Box ไฟฟ้าไม่ตรงกับเฟอร์นิเจอร์ แก้ไขโดยประชุมหารือร่วมกับสถาปนิกและปรับแบบให้ตรงกัน งานส่งมอบครบถ้วนไม่มีข้อร้องเรียนหลังการรับมอบ' },
+      { title:'จัดหาและติดตั้งเครื่องสำรองไฟฟ้า สนง.ตำรวจแห่งชาติ', lawType:'ข้อ 5(4) : งานควบคุมการสร้างหรือการผลิต — การอำนวยการควบคุมการติดตั้ง ให้เป็นไปโดยถูกต้องตามหลักวิชาชีพวิศวกรรม', scope:'กฎกระทรวงฯ 2565 ข้อ 5(4) — ควบคุมการติดตั้ง UPS และ Generator รวมถึงการเชื่อมต่อระบบไฟฟ้าสำรอง', org:'บริษัท ABC Engineering Co., Ltd. — วิศวกรไฟฟ้าประจำโครงการ', detail:'งานจัดหาและติดตั้งเครื่องสำรองไฟฟ้า กองบังคับการสนับสนุนทางเทคโนโลยี แขวงปทุมวัน กทม. มูลค่า 2 ล้านบาท UPS 30kVA/27kW และ Emergency Generator 100kVA', engType:'วิศวกรรมไฟฟ้า — งานระบบไฟฟ้าสำรอง ขนาดไม่เกิน 100 kVA', dateStart:'1 เม.ย. 2559', dateEnd:'10 ก.ค. 2559', duration:'0 ปี 3 เดือน 9 วัน', outcome:'ติดตั้งระบบสำรองไฟฟ้าสำเร็จตามกำหนด พบปัญหาไม่มีแบบระบบไฟฟ้าเดิม แก้ไขโดยสำรวจเส้นทางสายด้วย Cable Tracer และจัดทำ As-Built Drawing ส่งมอบผู้ว่าจ้าง' },
+      { title:'สร้างห้อง Data Center และ Backup Room รพ.กรุงเทพคริสเตียน', lawType:'ข้อ 5(4) : งานควบคุมการสร้างหรือการผลิต', scope:'กฎกระทรวงฯ 2565 ข้อ 5(4) — ควบคุมการติดตั้งระบบไฟฟ้า UPS, Fire Alarm, CCTV, Access Control ภายใน Data Center', org:'บริษัท ABC Engineering Co., Ltd. — วิศวกรไฟฟ้าประจำโครงการ', detail:'สร้างห้อง Data Center และ Backup Room รพ.กรุงเทพคริสเตียน ถ.สีลม เขตบางรัก กทม. มูลค่า 12.1 ล้านบาท ระบบ UPS 30kVA x2, 10kVA x2, Fire Alarm, CCTV, Access Control', engType:'วิศวกรรมไฟฟ้า — งานระบบไฟฟ้าและความปลอดภัยอาคาร', dateStart:'1 พ.ค. 2559', dateEnd:'30 ส.ค. 2559', duration:'0 ปี 3 เดือน 29 วัน', outcome:'ติดตั้งระบบสำเร็จตามกำหนด พบปัญหาพื้นรับน้ำหนักบรรทุกไม่เพียงพอ (ต้องการ 500 กก./ตร.ม.) แก้ไขโดยออกแบบและติดตั้งฐานกระจายน้ำหนัก ผ่านการทดสอบระบบครบทุกจุด' },
+      { title:'ก่อสร้างศูนย์คอมพิวเตอร์ Supernap (ประเทศไทย)', lawType:'ข้อ 5(4) : งานควบคุมการสร้างหรือการผลิต — การอำนวยการควบคุมการก่อสร้างและติดตั้งระบบไฟฟ้ากำลังขนาดใหญ่', scope:'กฎกระทรวงฯ 2565 ข้อ 5(4) — ควบคุมการติดตั้ง PDU ระบบจ่ายไฟในศูนย์ข้อมูลขนาดใหญ่ระดับ Tier III', org:'บริษัท ABC Engineering Co., Ltd. — วิศวกรไฟฟ้าอาวุโสประจำโครงการ', detail:'ก่อสร้างศูนย์คอมพิวเตอร์ Supernap Thailand ต.เขาคันทรง ศรีราชา ชลบุรี มูลค่า 11,000 ล้านบาท ติดตั้ง PDU 500kVA จำนวน 9 ชุด พร้อมระบบ Redundancy', engType:'วิศวกรรมไฟฟ้า — งานระบบไฟฟ้ากำลัง Data Center ขนาด > 1 MVA', dateStart:'1 พ.ค. 2559', dateEnd:'30 ส.ค. 2559', duration:'0 ปี 3 เดือน 29 วัน', outcome:'ติดตั้ง PDU ครบ 9 ชุดตามแผน พบข้อจำกัดด้านพื้นที่ช่องเดินสายไฟ แก้ไขโดยวางแผนลำดับการดึงสายล่วงหน้าร่วมกับผู้รับเหมาโยธา ผ่านการทดสอบ Load Test ทุกวงจรก่อนส่งมอบ' },
+      { title:'จัดทำห้องระบบเครือข่ายคอมพิวเตอร์ มหาวิทยาลัยเทคโนโลยีพระจอมเกล้าระยอง', lawType:'ข้อ 5(4) : งานควบคุมการสร้างหรือการผลิต — การอำนวยการควบคุมการติดตั้งระบบไฟฟ้าสำรองและระบบเครือข่าย', scope:'กฎกระทรวงฯ 2565 ข้อ 5(4) — ควบคุมการติดตั้ง UPS และระบบไฟฟ้าสำรองสำหรับห้อง Server', org:'บริษัท ABC Engineering Co., Ltd. — วิศวกรไฟฟ้าประจำโครงการ', detail:'งานจัดทำห้องระบบเครือข่ายคอมพิวเตอร์ สำนักคอมพิวเตอร์ มทพ. ต.หนองละลอก อ.บ้านค่าย ระยอง มูลค่า 1.23 ล้านบาท ระบบ UPS 30kVA + แบตเตอรี่ backup 8 นาที', engType:'วิศวกรรมไฟฟ้า — งานระบบไฟฟ้าสำรอง ขนาดไม่เกิน 30 kVA', dateStart:'17 ก.พ. 2560', dateEnd:'21 ก.ค. 2560', duration:'0 ปี 5 เดือน 4 วัน', outcome:'งานติดตั้งสำเร็จตามกำหนดและงบประมาณ ทดสอบระบบ UPS และ Battery Backup ผ่านตามสเปคที่กำหนด จัดทำคู่มือการใช้งานและ Maintenance Schedule ส่งมอบเจ้าหน้าที่มหาวิทยาลัย' },
+    ]
+  },
+  { id:'A002', name:'นายอภิชาติ วงศ์สุวรรณ', initials:'อว', refno:'0301010300690300032', reg:'ภค.12345', service:'สามัญวิศวกร (เลื่อนระดับ)', branch:'วิศวกรรมโยธา', sent:'12 มี.ค. 2568', deadline:'15 มี.ค. 2568', daysLeft:0, urgent:true, status:'wait', totalProjects:2, doneProjects:0,
+    projects:[
+      { title:'งานออกแบบและควบคุมงานก่อสร้างอาคารสำนักงานใหญ่ บมจ.XYZ', lawType:'ข้อ 5(4) : งานควบคุมการสร้างหรือการผลิต', scope:'กฎกระทรวงฯ 2565 — ควบคุมการก่อสร้างโครงสร้าง คสล.อาคารสูง ตรวจสอบคุณภาพวัสดุและการก่อสร้าง', org:'บริษัท XYZ Structural Engineering — วิศวกรโยธาประจำโครงการ', detail:'ควบคุมก่อสร้างอาคารสำนักงานใหญ่ บมจ.XYZ กรุงเทพมหานคร มูลค่า 45 ล้านบาท อาคาร 8 ชั้น พื้นที่ 8,500 ตร.ม.', engType:'วิศวกรรมโยธา — งานก่อสร้างอาคาร > 5 ชั้น (สามัญวิศวกร)', dateStart:'1 ม.ค. 2565', dateEnd:'31 ธ.ค. 2565', duration:'0 ปี 11 เดือน 30 วัน', outcome:'ก่อสร้างสำเร็จตามแบบและกำหนดเวลา ผ่านการตรวจสอบของเจ้าพนักงานท้องถิ่น ส่งมอบพร้อม As-Built Drawing ครบถ้วน' },
+      { title:'ออกแบบโครงสร้างสะพานข้ามคลอง จ.สมุทรปราการ', lawType:'ข้อ 5(3) : งานออกแบบและคำนวณ', scope:'กฎกระทรวงฯ 2565 — ออกแบบโครงสร้างสะพาน คสล. พร้อมรายการคำนวณตามมาตรฐาน AASHTO และกรมทางหลวง', org:'บริษัท XYZ Structural Engineering — วิศวกรออกแบบโครงสร้าง', detail:'ออกแบบโครงสร้างสะพานข้ามคลอง อบต.สำโรงเหนือ จ.สมุทรปราการ มูลค่า 12 ล้านบาท Span 18m น้ำหนักบรรทุก HS20', engType:'วิศวกรรมโยธา — งานออกแบบสะพาน (สามัญวิศวกร)', dateStart:'1 มี.ค. 2566', dateEnd:'30 ก.ย. 2566', duration:'0 ปี 6 เดือน 29 วัน', outcome:'จัดทำแบบและรายการคำนวณครบถ้วน ผ่านการตรวจสอบจากกรมโยธาธิการและผังเมือง' },
+    ]
+  },
+  { id:'A003', name:'นางสาวพิมพ์ชนก ศรีวิชัย', initials:'พช', refno:'0301010300690300033', reg:'ภส.67890', service:'สามัญวิศวกร (เลื่อนระดับ)', branch:'วิศวกรรมสิ่งแวดล้อม', sent:'11 มี.ค. 2568', deadline:'14 มี.ค. 2568', daysLeft:2, urgent:false, status:'wait', totalProjects:2, doneProjects:0,
+    projects:[
+      { title:'ระบบบำบัดน้ำเสียโรงงานอุตสาหกรรม นิคมอุตสาหกรรมบางปู', lawType:'ข้อ 5(4) : งานควบคุมการสร้างหรือการผลิต', scope:'กฎกระทรวงฯ 2565 — ออกแบบและควบคุมการก่อสร้างระบบ WWTP กำลังการบำบัด 500 ลบ.ม./วัน', org:'บริษัท EnviroTech Consulting Co., Ltd. — วิศวกรสิ่งแวดล้อมประจำโครงการ', detail:'ออกแบบและควบคุมก่อสร้างระบบบำบัดน้ำเสีย บริษัท ไทยเมทัล จำกัด นิคมบางปู สมุทรปราการ มูลค่า 8 ล้านบาท ระบบ WWTP 500 ลบ.ม./วัน', engType:'วิศวกรรมสิ่งแวดล้อม — งานระบบบำบัดน้ำเสียอุตสาหกรรม > 100 ลบ.ม./วัน', dateStart:'1 เม.ย. 2566', dateEnd:'30 ก.ย. 2566', duration:'0 ปี 5 เดือน 29 วัน', outcome:'ระบบบำบัดน้ำเสียทำงานได้ตามสเปค ค่าน้ำทิ้งผ่านมาตรฐานกรมโรงงานทุกพารามิเตอร์ (BOD < 20 mg/L, SS < 30 mg/L)' },
+      { title:'โครงการศึกษาผลกระทบสิ่งแวดล้อม (EIA) อาคารสูง', lawType:'ข้อ 5(5) : งานพิจารณาตรวจสอบ', scope:'กฎกระทรวงฯ 2565 — จัดทำรายงาน EIA ตาม พ.ร.บ.สิ่งแวดล้อม พ.ศ. 2535 สำหรับอาคารสูง', org:'บริษัท EnviroTech Consulting Co., Ltd. — วิศวกรสิ่งแวดล้อมผู้จัดทำ EIA', detail:'จัดทำรายงาน EIA อาคาร 40 ชั้น บริษัท ดีเวลล์ จำกัด กรุงเทพมหานคร มูลค่า 3.5 ล้านบาท ศึกษา 8 ด้าน', engType:'วิศวกรรมสิ่งแวดล้อม — งานจัดทำรายงาน EIA อาคาร > 23 ชั้น', dateStart:'1 ก.ค. 2566', dateEnd:'31 ธ.ค. 2566', duration:'0 ปี 5 เดือน 30 วัน', outcome:'รายงาน EIA ได้รับความเห็นชอบจาก สผ. ภายในระยะเวลาที่กำหนด โดยไม่มีการส่งคืนแก้ไขครั้งที่ 2' },
+    ]
+  },
+  { id:'A004', name:'นายธนวัฒน์ มั่งมี', initials:'ธม', refno:'0301010300690300028', reg:'ภจ.11111', service:'วุฒิวิศวกร', branch:'วิศวกรรมเครื่องกล', sent:'5 มี.ค. 2568', deadline:'8 มี.ค. 2568', daysLeft:0, urgent:false, status:'done', totalProjects:3, doneProjects:3, projects:[] },
+  { id:'A005', name:'นายกฤษฎา เจริญพงษ์', initials:'กจ', refno:'0301010300690300025', reg:'ภฟก.99999', service:'สามัญวิศวกร (เลื่อนระดับ)', branch:'วิศวกรรมไฟฟ้า', sent:'1 มี.ค. 2568', deadline:'4 มี.ค. 2568', daysLeft:0, urgent:false, status:'done', totalProjects:5, doneProjects:5, projects:[] },
+];
+
+// ─── STATE ──────────────────────────────────────────────────────────
+let currentApplicant = null;
+let acceptedAll = false;
+let rejectedAll = false;
+let openDetails = new Set();
+let currentFilter = 'all';
+let filterInput = '';
+let otpTimer = null;
+let otpSeconds = 299;
+
+// ─── LOG DATA (mock) ────────────────────────────────────────────────
+const MOCK_LOGS = {
+  'A001': [
+    { type:'info', action:'ได้รับคำขอรับรอง รอบที่ 1', meta:'13 มี.ค. 2568 · 09:15 น.', reason:null },
+    { type:'err',  action:'ไม่รับรองผลงาน รอบที่ 1', meta:'14 มี.ค. 2568 · 11:42 น. · โดย นายวชิรศักดิ์ ลีลาวัฒนานันท์', reason:'รายละเอียดระยะเวลาโครงการที่ 3 และ 4 ไม่สอดคล้องกัน และขอบเขตงานใน (2) ยังระบุไม่ครบถ้วน' },
+    { type:'info', action:'ได้รับคำขอรับรอง รอบที่ 2 (คำขอปัจจุบัน)', meta:'13 มี.ค. 2568 · 14:00 น.', reason:null },
+  ],
+  'A002': [
+    { type:'info', action:'ได้รับคำขอรับรอง รอบที่ 1', meta:'12 มี.ค. 2568 · 10:00 น.', reason:null },
+  ],
+  'A003': [
+    { type:'info', action:'ได้รับคำขอรับรอง รอบที่ 1', meta:'11 มี.ค. 2568 · 08:30 น.', reason:null },
+  ],
+  'A004': [
+    { type:'info', action:'ได้รับคำขอรับรอง รอบที่ 1', meta:'5 มี.ค. 2568 · 09:00 น.', reason:null },
+    { type:'ok',   action:'รับรองผลงานครบทุกโครงการ รอบที่ 1', meta:'6 มี.ค. 2568 · 10:20 น. · โดย นายวชิรศักดิ์ ลีลาวัฒนานันท์', reason:null },
+  ],
+  'A005': [
+    { type:'info', action:'ได้รับคำขอรับรอง รอบที่ 1', meta:'1 มี.ค. 2568 · 11:00 น.', reason:null },
+    { type:'ok',   action:'รับรองผลงานครบทุกโครงการ รอบที่ 1', meta:'2 มี.ค. 2568 · 09:05 น. · โดย นายวชิรศักดิ์ ลีลาวัฒนานันท์', reason:null },
+  ],
+};
+
+// ─── INBOX RENDER ───────────────────────────────────────────────────
+function renderInbox() {
+  const tbody = document.getElementById('inbox-body');
+  const rows = INBOX.filter(a => {
+    if (currentFilter === 'wait' && a.status !== 'wait') return false;
+    if (currentFilter === 'done' && a.status !== 'done') return false;
+    if (filterInput && !a.name.includes(filterInput) && !a.reg.includes(filterInput) && !a.refno.includes(filterInput)) return false;
+    return true;
+  });
+  tbody.innerHTML = rows.map((a, idx) => `
+    <tr onclick="openApplicant('${a.id}')">
+      <td style="text-align:center;font-size:12px;font-family:var(--mono);color:var(--txt3)">${idx+1}</td>
+      <td>
+        <div class="applicant-name">${a.name}</div>
+        <div class="applicant-meta">
+          <span class="reg-tag">${a.reg}</span>
+          <span style="margin-left:6px;font-family:var(--mono);font-size:10px;color:var(--txt3)">${a.refno}</span>
+        </div>
+      </td>
+      <td style="font-size:12px;color:var(--txt2)">${a.service}</td>
+      <td>
+        <div style="font-size:12px;font-family:var(--mono)">${a.doneProjects}/${a.totalProjects}</div>
+        <div class="prog-bar" style="width:80px;margin-top:4px">
+          <div class="prog-fill" style="width:${a.totalProjects?Math.round(a.doneProjects/a.totalProjects*100):0}%"></div>
+        </div>
+      </td>
+      <td style="font-size:12px;color:var(--txt2)">${a.sent}</td>
+      <td>
+        ${a.status==='wait'
+          ? `<span class="${a.daysLeft<=0?'timer-chip urgent':'timer-chip'}">
+              <svg width="10" height="10" viewBox="0 0 12 12" fill="none"><circle cx="6" cy="6" r="4.5" stroke="currentColor" stroke-width="1"/><path d="M6 3.5v2.5l1.5 1" stroke="currentColor" stroke-width="1" stroke-linecap="round"/></svg>
+              ${a.daysLeft<=0?'หมดเวลา':a.daysLeft+' วัน'}
+            </span>`
+          : `<span style="font-size:12px;color:var(--txt3)">${a.deadline}</span>`}
+      </td>
+      <td>
+        ${a.status==='wait'
+          ? `<span class="badge badge-wait"><span class="dot dot-wait"></span>รอดำเนินการ</span>`
+          : `<span class="badge badge-ok"><span class="dot dot-ok"></span>เสร็จแล้ว</span>`}
+      </td>
+      <td>
+        ${a.status==='wait'
+          ? `<button class="btn btn-accent btn-sm" onclick="event.stopPropagation();openApplicant('${a.id}')">รับรองผลงาน →</button>`
+          : `<button class="btn btn-sm" onclick="event.stopPropagation();openApplicant('${a.id}')">ดูประวัติ</button>`}
+      </td>
+    </tr>
+  `).join('');
+}
+
+function filterInbox(v) { filterInput = v; renderInbox(); }
+function setFilter(f, el) {
+  currentFilter = f;
+  document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+  el.classList.add('active');
+  renderInbox();
+}
+
+// ─── OPEN APPLICANT ─────────────────────────────────────────────────
+function openApplicant(id) {
+  currentApplicant = INBOX.find(a => a.id === id);
+  if (!currentApplicant) return;
+  acceptedAll = false; rejectedAll = false; openDetails.clear();
+
+  document.getElementById('page-inbox').style.display = 'none';
+  document.getElementById('page-detail').style.display = 'block';
+
+  document.getElementById('det-avatar').textContent   = currentApplicant.initials;
+  document.getElementById('det-name').textContent     = currentApplicant.name;
+  document.getElementById('detail-breadcrumb').textContent = currentApplicant.name;
+  document.getElementById('det-refno').textContent    = currentApplicant.refno;
+  document.getElementById('det-reg').textContent      = currentApplicant.reg;
+  document.getElementById('det-branch').textContent   = currentApplicant.branch;
+  document.getElementById('det-service').textContent  = currentApplicant.service;
+  document.getElementById('det-sent').textContent     = currentApplicant.sent;
+  document.getElementById('det-total-cnt').textContent = currentApplicant.totalProjects;
+  document.getElementById('batch-total-cnt').textContent = currentApplicant.projects.length || currentApplicant.totalProjects;
+  updateProgress();
+
+  const urgent = currentApplicant.daysLeft <= 0;
+  const timerEl = document.getElementById('det-timer');
+  timerEl.className = 'timer-chip' + (urgent?' urgent':'');
+  document.getElementById('det-timer-text').textContent = urgent ? 'หมดเวลาแล้ว' : 'เหลือ '+currentApplicant.daysLeft+' วัน';
+
+  renderProjects();
+}
+
+function showInbox() {
+  document.getElementById('page-detail').style.display = 'none';
+  document.getElementById('page-inbox').style.display = 'block';
+  renderInbox();
+}
+
+// ─── PROJECT CARDS ───────────────────────────────────────────────────
+function renderProjects() {
+  const wrap = document.getElementById('proj-list-wrap');
+  const projs = currentApplicant.projects;
+  if (!projs.length) {
+    wrap.innerHTML = '<div style="text-align:center;padding:40px;color:var(--txt3)">ไม่มีข้อมูลโครงการ</div>';
+    return;
+  }
+  wrap.innerHTML = projs.map((p, i) => buildProjCard(p, i)).join('');
+}
+
+function buildProjCard(p, i) {
+  const isAcc  = acceptedAll;
+  const isRej  = rejectedAll;
+  const isOpen = openDetails.has(i);
+  const cls    = isAcc ? 'accepted' : isRej ? 'rejected' : '';
+  const statusBadge = isAcc
+    ? `<span class="badge badge-ok"><span class="dot dot-ok"></span>รับรองแล้ว</span>`
+    : isRej
+      ? `<span class="badge badge-err"><span class="dot dot-err"></span>ไม่รับรอง</span>`
+      : `<button class="btn btn-sm" onclick="toggleDetail(${i},event)" style="display:flex;align-items:center;gap:5px">
+           <svg width="11" height="11" viewBox="0 0 12 12" fill="none"><circle cx="6" cy="6" r="4.5" stroke="currentColor" stroke-width="1.2"/><path d="M6 3.5v2.5h2" stroke="currentColor" stroke-width="1.2" stroke-linecap="round"/></svg>
+           ${isOpen ? 'ซ่อนรายละเอียด' : 'ดูรายละเอียด'}
+         </button>`;
+  return `
+  <div class="proj-card ${cls}" id="pc${i}">
+    <div class="proj-header" onclick="toggleDetail(${i},event)" style="cursor:pointer">
+      <div class="proj-num">${i+1}</div>
+      <div class="proj-info">
+        <div class="proj-title">${p.title}</div>
+        <div class="proj-sub">${p.dateStart} – ${p.dateEnd} · <strong>${p.duration}</strong></div>
+      </div>
+      <div class="proj-actions">${statusBadge}</div>
+    </div>
+    <div class="proj-detail ${isOpen?'open':''}" id="pd${i}">
+      <div class="detail-grid" style="margin-top:14px">
+        <div class="detail-field full">
+          <div class="detail-field-label">(1) ลักษณะงานที่ปฏิบัติตามกฎกระทรวง</div>
+          <div class="detail-field-value">${p.lawType}</div>
+        </div>
+        <div class="detail-field full">
+          <div class="detail-field-label">(2) ขอบเขตการทำงาน</div>
+          <div class="detail-field-value">${p.scope}</div>
+        </div>
+        <div class="detail-field">
+          <div class="detail-field-label">(3) หน่วยงานที่สังกัด</div>
+          <div class="detail-field-value">${p.org}</div>
+        </div>
+        <div class="detail-field">
+          <div class="detail-field-label">(5) ประเภทและขนาดงานวิชาชีพวิศวกรรมควบคุม</div>
+          <div class="detail-field-value">${p.engType}</div>
+        </div>
+        <div class="detail-field full">
+          <div class="detail-field-label">(4) รายละเอียด ประเภท และขนาดของงาน</div>
+          <div class="detail-field-value">${p.detail}</div>
+        </div>
+        <div class="detail-field">
+          <div class="detail-field-label">(6) ระยะเวลา</div>
+          <div class="detail-field-value">
+            <div style="display:flex;gap:20px;flex-wrap:wrap">
+              <div><span style="font-size:10px;color:var(--txt3);display:block;margin-bottom:2px">เริ่มต้น</span>${p.dateStart}</div>
+              <div><span style="font-size:10px;color:var(--txt3);display:block;margin-bottom:2px">สิ้นสุด</span>${p.dateEnd}</div>
+              <div><span style="font-size:10px;color:var(--txt3);display:block;margin-bottom:2px">รวม</span><strong>${p.duration}</strong></div>
+            </div>
+          </div>
+        </div>
+        <div class="detail-field">
+          <div class="detail-field-label" style="color:var(--accent)">★ (7) ผลการปฏิบัติงานวิศวกรรมที่เด่นชัด</div>
+          <div class="detail-field-value">${p.outcome}</div>
+        </div>
+      </div>
+    </div>
+  </div>`;
+}
+
+function toggleDetail(i, e) {
+  if(e) e.stopPropagation();
+  if(openDetails.has(i)) openDetails.delete(i); else openDetails.add(i);
+  const card = document.getElementById('pc'+i);
+  if(card) {
+    const pd = document.getElementById('pd'+i);
+    if(pd) pd.classList.toggle('open', openDetails.has(i));
+    // refresh button text
+    const btnEl = card.querySelector('.proj-actions .btn');
+    if(btnEl) btnEl.innerHTML = `<svg width="11" height="11" viewBox="0 0 12 12" fill="none"><circle cx="6" cy="6" r="4.5" stroke="currentColor" stroke-width="1.2"/><path d="M6 3.5v2.5h2" stroke="currentColor" stroke-width="1.2" stroke-linecap="round"/></svg> ${openDetails.has(i)?'ซ่อนรายละเอียด':'ดูรายละเอียด'}`;
+  }
+}
+
+// ─── PROGRESS ───────────────────────────────────────────────────────
+function updateProgress() {
+  const total = currentApplicant.totalProjects;
+  const done = acceptedAll ? total : (currentApplicant.doneProjects || 0);
+  document.getElementById('det-done-cnt').textContent = done;
+  const pct = total ? Math.round(done/total*100) : 0;
+  document.getElementById('det-prog').style.width = pct+'%';
+}
+
+// ─── BATCH ACCEPT FLOW ───────────────────────────────────────────────
+function openBatchAcceptModal() {
+  const total = currentApplicant.projects.length || currentApplicant.totalProjects;
+  document.getElementById('accept-desc').textContent =
+    `ท่านกำลังจะรับรองผลงานของ ${currentApplicant.name} จำนวน ${total} โครงการ`;
+  const names = (currentApplicant.projects.length
+    ? currentApplicant.projects.map((p,i) => `<div style="padding:3px 0;border-bottom:1px solid var(--border)">โครงการที่ ${i+1}: ${p.title.substring(0,55)}${p.title.length>55?'…':''}</div>`)
+    : [`<div>${total} โครงการ (ดูรายละเอียดในหน้านี้)</div>`]
+  ).join('');
+  document.getElementById('accept-projects-box').innerHTML = `<strong style="font-size:11px;color:var(--txt3);display:block;margin-bottom:6px">โครงการที่จะรับรอง:</strong>${names}`;
+  showModal('modal-accept-confirm');
+}
+
+function proceedToOTP() {
+  closeModal('modal-accept-confirm');
+  startOTPModal();
+}
+
+function startOTPModal() {
+  for(let i=0;i<6;i++) { const el=document.getElementById('otp'+i); if(el){el.value='';el.style.borderColor='';} }
+  document.getElementById('otp-error').textContent = '';
+  otpSeconds = 299;
+  updateOTPCountdown();
+  clearInterval(otpTimer);
+  otpTimer = setInterval(() => {
+    otpSeconds--;
+    updateOTPCountdown();
+    if(otpSeconds<=0) { clearInterval(otpTimer); document.getElementById('otp-countdown').textContent='หมดอายุ'; }
+  }, 1000);
+  showModal('modal-otp');
+  setTimeout(() => { const el=document.getElementById('otp0'); if(el) el.focus(); }, 200);
+}
+
+function updateOTPCountdown() {
+  const m = Math.floor(otpSeconds/60);
+  const s = otpSeconds%60;
+  const el = document.getElementById('otp-countdown');
+  if(el) el.textContent = `${m}:${s.toString().padStart(2,'0')}`;
+}
+
+function otpNext(el, nextIdx) {
+  el.value = el.value.replace(/[^0-9]/g,'');
+  if(el.value && nextIdx >= 0) { const n = document.getElementById('otp'+nextIdx); if(n) n.focus(); }
+}
+function otpBack(e, idx) {
+  if(e.key==='Backspace' && !e.target.value && idx>0) { const p=document.getElementById('otp'+(idx-1)); if(p){p.value='';p.focus();} }
+}
+
+function verifyOTP() {
+  const otp = [0,1,2,3,4,5].map(i => { const el=document.getElementById('otp'+i); return el?el.value:''; }).join('');
+  if(otp.length < 6) {
+    document.getElementById('otp-error').textContent = 'กรุณากรอกรหัส OTP ให้ครบ 6 หลัก';
+    return;
+  }
+  // Mock: รับรหัสใดก็ได้ที่ครบ 6 หลัก
+  clearInterval(otpTimer);
+  closeModal('modal-otp');
+  finalizeAccept();
+}
+
+function resendOTP() {
+  for(let i=0;i<6;i++) { const el=document.getElementById('otp'+i); if(el){el.value='';el.style.borderColor='';} }
+  document.getElementById('otp-error').textContent = 'ส่งรหัส OTP ใหม่แล้ว';
+  otpSeconds = 299; updateOTPCountdown();
+  clearInterval(otpTimer);
+  otpTimer = setInterval(() => { otpSeconds--; updateOTPCountdown(); if(otpSeconds<=0) clearInterval(otpTimer); }, 1000);
+}
+
+function finalizeAccept() {
+  acceptedAll = true; rejectedAll = false;
+  renderProjects(); updateProgress();
+  const now = new Date();
+  const ts = `${now.toLocaleDateString('th-TH',{year:'numeric',month:'long',day:'numeric'})} เวลา ${now.toLocaleTimeString('th-TH',{hour:'2-digit',minute:'2-digit'})} น.`;
+  document.getElementById('success-desc').textContent =
+    `รับรองผลงานของ ${currentApplicant.name} จำนวน ${currentApplicant.projects.length || currentApplicant.totalProjects} โครงการ เรียบร้อยแล้ว ระบบได้บันทึก timestamp และแจ้ง SMS ให้ผู้ยื่นคำขอแล้ว`;
+  document.getElementById('success-refno').textContent = currentApplicant.refno;
+  document.getElementById('success-ts').textContent = ts;
+  showModal('modal-success');
+
+  // update inbox data
+  const a = INBOX.find(x=>x.id===currentApplicant.id);
+  if(a) { a.status='done'; a.doneProjects=a.totalProjects; }
+  const logs = MOCK_LOGS[currentApplicant.id] || [];
+  logs.push({ type:'ok', action:`รับรองผลงานครบทุกโครงการ (OTP ยืนยัน)`, meta:`${ts} · โดย นายวชิรศักดิ์ ลีลาวัฒนานันท์`, reason:null });
+}
+
+// ─── BATCH REJECT ───────────────────────────────────────────────────
+function openBatchRejectModal() {
+  const total = currentApplicant.projects.length || currentApplicant.totalProjects;
+  document.getElementById('reject-desc').textContent =
+    `ท่านกำลังจะไม่รับรองผลงานของ ${currentApplicant.name} ทั้ง ${total} โครงการ`;
+  document.getElementById('reject-projects-box').innerHTML =
+    `<strong style="font-size:11px;color:var(--txt3)">${total} โครงการทั้งหมด</strong>`;
+  document.getElementById('reject-reason').value = '';
+  document.getElementById('reject-reason').style.borderColor = '';
+  showModal('modal-reject');
+}
+
+function confirmBatchReject() {
+  const reason = document.getElementById('reject-reason').value.trim();
+  if(!reason) { document.getElementById('reject-reason').style.borderColor='var(--red)'; return; }
+  closeModal('modal-reject');
+  rejectedAll = true; acceptedAll = false;
+  renderProjects(); updateProgress();
+  const now = new Date();
+  const ts = `${now.toLocaleDateString('th-TH',{year:'numeric',month:'long',day:'numeric'})} เวลา ${now.toLocaleTimeString('th-TH',{hour:'2-digit',minute:'2-digit'})} น.`;
+  const logs = MOCK_LOGS[currentApplicant.id] || (MOCK_LOGS[currentApplicant.id]=[]);
+  logs.push({ type:'err', action:`ไม่รับรองผลงาน`, meta:`${ts} · โดย นายวชิรศักดิ์ ลีลาวัฒนานันท์`, reason });
+  showToast('ไม่รับรองผลงานแล้ว', 'ระบบแจ้งเหตุผลให้ '+currentApplicant.name+' ทาง SMS', true);
+  const a = INBOX.find(x=>x.id===currentApplicant.id);
+  if(a) { a.status='done'; }
+}
+
+// ─── LOG MODAL ──────────────────────────────────────────────────────
+function openLogModal() {
+  const logs = MOCK_LOGS[currentApplicant.id] || [];
+  document.getElementById('log-subtitle').textContent =
+    `${currentApplicant.name} · ${currentApplicant.refno} · ประวัติทั้งหมด ${logs.length} รายการ`;
+  document.getElementById('log-content').innerHTML = logs.length ? logs.map(l => `
+    <div class="log-item">
+      <div class="log-dot ${l.type}"></div>
+      <div class="log-body">
+        <div class="log-action">${l.action}</div>
+        <div class="log-meta">${l.meta}</div>
+        ${l.reason ? `<div class="log-reason"><strong>เหตุผล :</strong> ${l.reason}</div>` : ''}
+      </div>
+    </div>`).join('') : '<div style="padding:20px;text-align:center;color:var(--txt3)">ยังไม่มีประวัติ</div>';
+  showModal('modal-log');
+}
+
+// ─── MODAL HELPERS ──────────────────────────────────────────────────
+function showModal(id) { document.getElementById(id).style.display='flex'; }
+function closeModal(id) { document.getElementById(id).style.display='none'; }
+
+function downloadPDF() {
+  closeModal('modal-success');
+  showToast('เตรียม PDF...', 'กำลังสร้างเอกสารที่ลงนามรับรองแล้ว');
+}
+
+// ─── TOAST ──────────────────────────────────────────────────────────
+function showToast(title, sub, isReject) {
+  const t = document.getElementById('toast');
+  document.getElementById('toast-title').textContent = title;
+  document.getElementById('toast-title').style.color = isReject ? 'var(--red)' : 'var(--green)';
+  document.getElementById('toast-sub').textContent = sub;
+  t.style.display = 'flex';
+  t.style.borderColor = isReject ? 'var(--red)' : 'var(--green)';
+  clearTimeout(t._timer);
+  t._timer = setTimeout(() => { t.style.display='none'; }, 4000);
+}
+
+// ─── INIT ────────────────────────────────────────────────────────────
+renderInbox();
+
+</script>
+</body>
+</html>
